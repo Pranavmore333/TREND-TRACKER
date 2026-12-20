@@ -11,19 +11,19 @@ const Notifications = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (user && isOpen) {
-      fetchNotifications();
-    }
-  }, [user, isOpen]);
+    if (!user || !isOpen) return;
 
-  const fetchNotifications = async () => {
-    try {
-      const response = await axios.get(`/api/notifications/${user.uid}`);
-      setNotifications(response.data);
-    } catch (error) {
-      console.error('Error fetching notifications:', error);
-    }
-  };
+    const fetchNotifications = async () => {
+      try {
+        const response = await axios.get(`/api/notifications/${user.uid}`);
+        setNotifications(response.data);
+      } catch (error) {
+        console.error('Error fetching notifications:', error);
+      }
+    };
+
+    fetchNotifications();
+  }, [user, isOpen]);
 
   const markAsRead = async (notificationId) => {
     try {

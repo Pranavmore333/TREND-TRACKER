@@ -23,7 +23,7 @@ const ToggleSwitch = ({ enabled, setEnabled }) => (
 
 
 const UserSettings = () => {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, changePassword } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
 
   // Profile State
@@ -42,20 +42,27 @@ const UserSettings = () => {
     comments: false,
   });
 
-  const handleProfileUpdate = (e) => {
+  const handleProfileUpdate = async (e) => {
     e.preventDefault();
-    updateProfile({ name, email });
-    // Ideally, show a success toast message here
-    alert('Profile updated successfully!');
+    const result = await updateProfile({ name, email });
+    if (result.success) {
+      alert('Profile updated successfully!');
+    } else {
+      alert(`Profile update failed: ${result.error}`);
+    }
   };
   
-  const handlePasswordChange = (e) => {
+  const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       alert('New passwords do not match.');
       return;
     }
-    // Mock password change logic
+    const result = await changePassword(currentPassword, newPassword);
+    if (!result.success) {
+      alert(`Password change failed: ${result.error}`);
+      return;
+    }
     alert('Password changed successfully!');
     setCurrentPassword('');
     setNewPassword('');

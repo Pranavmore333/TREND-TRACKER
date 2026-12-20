@@ -11,7 +11,12 @@ def clean_text(text):
     return text
 
 def analyze_text_features(df):
-    df['text'] = df['title'] + ' ' + df['description']
+    required_columns = {'title', 'description'}
+    missing_columns = required_columns.difference(df.columns)
+    if missing_columns:
+        raise ValueError(f"Missing required columns: {', '.join(sorted(missing_columns))}")
+
+    df['text'] = df['title'].fillna('').astype(str) + ' ' + df['description'].fillna('').astype(str)
     df['text'] = df['text'].apply(clean_text)
 
     analyzer = SentimentIntensityAnalyzer()
@@ -20,7 +25,11 @@ def analyze_text_features(df):
     vectorizer = TfidfVectorizer(max_df=0.95, min_df=2, stop_words='english')
     X = vectorizer.fit_transform(df['text'])
 
-    lda = LatentDirichletAllocation(n_components=5, random_state=42)
+    topic_count = min(5, X.shape[0], X.shape[1])
+    if topic_count < 1:
+        raise ValueError("Text data must contain at least one usable term.")
+
+    lda = LatentDirichletAllocation(n_components=topic_count, random_state=42)
     lda.fit(X)
 
     topic_mixture = lda.transform(X)

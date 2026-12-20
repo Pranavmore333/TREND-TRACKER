@@ -3,14 +3,19 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://kmennn.github.io/TrendTracker-plus-/",
+  "homepage": "https://pranavmore333.github.io/TREND-TRACKER/",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "start": "node backend/server.js",
+    "start:backend": "npm run start",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
+  },
+  "engines": {
+    "node": ">=24.12.0"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
@@ -18,16 +23,29 @@
     "@fortawesome/fontawesome-svg-core": "^6.5.2",
     "@fortawesome/free-solid-svg-icons": "^6.5.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
+    "@google-cloud/vertexai": "^1.12.0",
     "@mui/material": "^5.15.19",
     "axios": "^1.7.2",
     "chart.js": "^4.4.3",
-    "firebase": "^10.12.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "framer-motion": "^15.0.3",
+    "lodash": "^4.18.1",
+    "lucide-react": "^1.33.0",
+    "node-cron": "^4.6.0",
     "react": "^18.2.0",
     "react-chartjs-2": "^5.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.23.1",
+    "react-force-graph-3d": "^1.30.0",
+    "react-globe.gl": "^2.38.0",
+    "react-icons": "^5.7.0",
+    "react-router-dom": "^7.18.8",
     "recharts": "^2.12.7",
-    "three": "^0.165.0"
+    "three": "^0.187.0",
+    "ytdl-core": "^4.11.5"
   },
   "devDependencies": {
     "@types/react": "^18.2.66",
@@ -41,6 +59,6 @@
     "gh-pages": "^6.1.1",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
-    "vite": "^5.2.0"
+    "vite": "^6.4.6"
   }
 }

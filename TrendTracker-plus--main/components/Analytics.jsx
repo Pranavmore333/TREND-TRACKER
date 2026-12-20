@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
-import { Instagram, TrendingUp, Twitter } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
+import { FaInstagram, FaTwitter } from 'react-icons/fa';
 import Chart from './Chart';
 import StatCard from './StatCard';
-import Globe from './Globe';
 import AnimatedNumber from './AnimatedNumber';
 import './Analytics.css';
+
+const Globe = lazy(() => import('./Globe'));
 
 const Analytics = () => {
   const containerVariants = {
@@ -25,8 +27,8 @@ const Analytics = () => {
 
   const statCards = [
     { icon: <TrendingUp size={18} />, label: "54k trending posts" },
-    { icon: <Instagram size={18} />, label: "35m total views" },
-    { icon: <Twitter size={18} />, label: "17k viral posts" },
+    { icon: <FaInstagram size={18} />, label: "35m total views" },
+    { icon: <FaTwitter size={18} />, label: "17k viral posts" },
   ];
 
   return (
@@ -46,7 +48,9 @@ const Analytics = () => {
 
           <div className="relative mb-8 grid place-items-center" style={{ minHeight: '320px' }}>
             <div className="col-start-1 row-start-1">
-                <Globe />
+                <Suspense fallback={<div className="text-gray-400">Loading visualization...</div>}>
+                  <Globe />
+                </Suspense>
             </div>
             <div className="relative z-10 col-start-1 row-start-1 flex flex-col items-center justify-center text-center">
               <motion.h1

@@ -4,9 +4,10 @@ import StockCard from '../components/StockCard';
 import SocialMoversList from '../components/SocialMoversList'; // Import the new component
 import './MarketsPage.css';
 
+const symbols = ['IBM', 'TSCO.LON', 'RELIANCE.BSE'];
+
 const MarketsPage = () => {
   const [stockData, setStockData] = useState({});
-  const symbols = ['IBM', 'TSCO.LON', 'RELIANCE.BSE']; // Same symbols as in the backend
 
   useEffect(() => {
     const fetchStockData = async () => {

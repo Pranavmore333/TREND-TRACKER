@@ -4,8 +4,6 @@ import {
   Send, Bot, User, Sparkles, TrendingUp, BarChart3, Lightbulb, Copy, ThumbsUp, ThumbsDown, RefreshCw
 } from 'lucide-react';
 import Button from '../components/Button';
-import { db } from '../src/firebaseConfig';
-import { ref, onValue } from 'firebase/database';
 
 const AIChat = () => {
   const [messages, setMessages] = useState([
@@ -16,7 +14,6 @@ const AIChat = () => {
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
-  const [trends, setTrends] = useState([]);
 
   const suggestedQuestions = [
     'What are the top emerging trends in AI technology?',
@@ -33,16 +30,6 @@ const AIChat = () => {
     'What factors drive viral content on social media?': 'Viral content is often a mix of art and science. Key factors include emotional appeal (humor, awe, anger), social currency (making people feel in-the-know), and practical value (useful information or tips). Timing and a bit of luck also play a role. Understanding your target audience and the platform\'s algorithm is crucial for increasing the chances of your content going viral.',
     'Predict the future of electric vehicle adoption': 'The future of electric vehicle (EV) adoption looks very promising. We predict that by 2030, EVs will account for over 50% of new car sales in many developed countries. This growth is driven by improving battery technology, expanding charging infrastructure, and government regulations phasing out internal combustion engines. However, challenges like raw material sourcing and grid capacity need to be addressed to ensure a smooth transition.'
   };
-
-  useEffect(() => {
-    const trendsRef = ref(db, 'trends');
-    onValue(trendsRef, (snapshot) => {
-      const data = snapshot.val();
-      if (data) {
-        setTrends(Object.keys(data).map(key => ({ id: key, ...data[key] })));
-      }
-    });
-  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

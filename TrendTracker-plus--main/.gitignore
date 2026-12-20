@@ -65,9 +65,28 @@ web_modules/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*
+!.env.example
+service-account*.json
+*serviceaccount*.json
+*firebase-adminsdk*.json
+google-credentials*.json
+*.pem
+*.key
 
 # Vite build output directory
 dist
 
 # VSCode settings
 .vscode/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Generated analysis output
+text_features.csv
+trend_forecast_plot.png
+virality_predictor.pkl

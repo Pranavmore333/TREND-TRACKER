@@ -16,9 +16,9 @@ def extract_audio_features(audio_path):
         danceability = np.clip((beat_strength * tempo) / 200, 0, 1) # Normalize to 0-1 range
 
         features = {
-            "tempo": tempo.tolist() if isinstance(tempo, np.ndarray) else tempo,
-            "energy": energy.tolist() if isinstance(energy, np.ndarray) else energy,
-            "danceability": danceability
+            "tempo": float(np.asarray(tempo).reshape(-1)[0]),
+            "energy": float(energy),
+            "danceability": float(danceability)
         }
         
         print(json.dumps(features, indent=4))

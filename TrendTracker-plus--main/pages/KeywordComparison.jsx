@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, X, TrendingUp, Globe, Calendar, Download, Search, Bell, ArrowLeft, Bookmark } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Area, Cell } from 'recharts';
@@ -26,6 +26,8 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+const keywordColors = ['#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#3b82f6'];
+
 const KeywordComparison = () => {
   const [keywords, setKeywords] = useState(['AI sustainability', 'Remote work']);
   const [newKeyword, setNewKeyword] = useState('');
@@ -38,7 +40,6 @@ const KeywordComparison = () => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [allTrends, setAllTrends] = useState([]);
 
-  const keywordColors = ['#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#3b82f6'];
   const regions = [
     { value: 'in', label: 'India' },
     { value: 'worldwide', label: 'Worldwide' },
@@ -48,7 +49,46 @@ const KeywordComparison = () => {
     { value: 'jp', label: 'Japan' }
   ];
 
+  const generateComparisonData = useCallback(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const data = months.map(month => {
+      const dataPoint = { month };
+      keywords.forEach((keyword) => {
+        dataPoint[keyword] = Math.floor(Math.random() * 80) + 20;
+      });
+      return dataPoint;
+    });
+    setComparisonData(data);
+  }, [keywords]);
+
+  const calculateAverageInterest = useCallback(() => {
+    if (comparisonData.length === 0) return;
+    const avgData = keywords.map((keyword, index) => {
+      const total = comparisonData.reduce((sum, dataPoint) => sum + dataPoint[keyword], 0);
+      const average = total / comparisonData.length;
+      return {
+        keyword,
+        value: Math.round(average),
+        color: keywordColors[index % keywordColors.length]
+      };
+    });
+    setAverageInterestData(avgData);
+  }, [comparisonData, keywords]);
+
+  const generateRelatedQueries = useCallback(() => {
+    const queries = [
+      { query: 'sustainable AI solutions', growth: '+245%', volume: '12K' },
+      { query: 'green technology trends', growth: '+189%', volume: '8.5K' },
+      { query: 'remote work productivity', growth: '+156%', volume: '15K' },
+      { query: 'hybrid work models', growth: '+134%', volume: '11K' },
+      { query: 'AI environmental impact', growth: '+98%', volume: '6.2K' }
+    ];
+    setRelatedQueries(queries);
+  }, []);
+
   useEffect(() => {
+    if (!db) return undefined;
+
     const trendsRef = ref(db, 'trends');
     const unsubscribe = onValue(trendsRef, (snapshot) => {
       const data = snapshot.val();
@@ -74,48 +114,11 @@ const KeywordComparison = () => {
   useEffect(() => {
     generateComparisonData();
     generateRelatedQueries();
-  }, [keywords, timeRange, region]);
+  }, [generateComparisonData, generateRelatedQueries, timeRange, region]);
 
   useEffect(() => {
     calculateAverageInterest();
-  }, [comparisonData]);
-
-  const generateComparisonData = () => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const data = months.map(month => {
-      const dataPoint = { month };
-      keywords.forEach((keyword) => {
-        dataPoint[keyword] = Math.floor(Math.random() * 80) + 20;
-      });
-      return dataPoint;
-    });
-    setComparisonData(data);
-  };
-
-  const calculateAverageInterest = () => {
-    if (comparisonData.length === 0) return;
-    const avgData = keywords.map((keyword, index) => {
-      const total = comparisonData.reduce((sum, dataPoint) => sum + dataPoint[keyword], 0);
-      const average = total / comparisonData.length;
-      return {
-        keyword,
-        value: Math.round(average),
-        color: keywordColors[index % keywordColors.length]
-      };
-    });
-    setAverageInterestData(avgData);
-  };
-
-  const generateRelatedQueries = () => {
-    const queries = [
-      { query: 'sustainable AI solutions', growth: '+245%', volume: '12K' },
-      { query: 'green technology trends', growth: '+189%', volume: '8.5K' },
-      { query: 'remote work productivity', growth: '+156%', volume: '15K' },
-      { query: 'hybrid work models', growth: '+134%', volume: '11K' },
-      { query: 'AI environmental impact', growth: '+98%', volume: '6.2K' }
-    ];
-    setRelatedQueries(queries);
-  };
+  }, [calculateAverageInterest]);
 
   const addKeyword = () => {
     if (newKeyword.trim() && keywords.length < 5 && !keywords.includes(newKeyword.trim())) {

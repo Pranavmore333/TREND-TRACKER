@@ -5,13 +5,10 @@ import {
   Eye, Edit, Trash2, Plus, Search, Filter, Download, Loader
 } from 'lucide-react';
 import Button from '../components/Button';
-import { db } from '../src/firebaseConfig';
-import { ref, onValue } from 'firebase/database';
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState([]);
-  const [trends, setTrends] = useState([]);
   const [systemStats, setSystemStats] = useState(null);
   const [alerts, setAlerts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -22,12 +19,6 @@ const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    const trendsRef = ref(db, 'trends');
-    onValue(trendsRef, (snapshot) => {
-        const data = snapshot.val();
-        if (data) setTrends(Object.keys(data).map(key => ({ id: key, ...data[key] })));
-    });
-    
     setTimeout(() => {
       setUsers([
         { id: 1, name: 'John Smith', email: 'john@example.com', role: 'Admin', status: 'active', lastLogin: new Date(Date.now() - 3600000) },

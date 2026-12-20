@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Filter, Bell, Bookmark, TrendingUp, ExternalLink, ArrowLeft } from 'lucide-react';
+import { Filter, Bell, Bookmark, TrendingUp, ExternalLink, ArrowLeft } from 'lucide-react';
 import TrendCard from '../components/TrendCard';
 import KeywordCard from '../components/KeywordCard';
 import Button from '../components/Button';
@@ -22,6 +22,11 @@ const Dashboard = () => {
   const [appliedFilters, setAppliedFilters] = useState(null);
 
   useEffect(() => {
+    if (!db) {
+      setIsLoading(false);
+      return undefined;
+    }
+
     const trendsRef = ref(db, 'trends');
     const unsubscribe = onValue(trendsRef, (snapshot) => {
       const data = snapshot.val();

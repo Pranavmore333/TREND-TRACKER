@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { Search, X } from 'lucide-react';
 import { debounce } from 'lodash';
@@ -9,12 +9,12 @@ const SearchBar = () => {
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const debouncedSearch = useCallback(
-    debounce(async (searchQuery) => {
+  const debouncedSearch = useMemo(
+    () => debounce(async (searchQuery) => {
       if (searchQuery.length > 0) {
         setIsLoading(true);
         try {
-          const response = await axios.get(`http://localhost:3001/api/search?query=${searchQuery}`);
+          const response = await axios.get(`/api/search?query=${encodeURIComponent(searchQuery)}`);
           setResults(response.data);
         } catch (error) {
           console.error('Search failed:', error);
@@ -25,9 +25,11 @@ const SearchBar = () => {
       } else {
         setResults([]);
       }
-    }, 300), // 300ms debounce delay
+    }, 300),
     []
   );
+
+  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
 
   const handleInputChange = (e) => {
     const newQuery = e.target.value;
@@ -36,8 +38,10 @@ const SearchBar = () => {
   };
 
   const clearSearch = () => {
+    debouncedSearch.cancel();
     setQuery('');
     setResults([]);
+    setIsLoading(false);
   };
 
   return (

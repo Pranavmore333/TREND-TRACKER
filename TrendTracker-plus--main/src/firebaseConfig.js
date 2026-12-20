@@ -1,21 +1,36 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
+import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyA2aLBK_1teqnPX1K1n1P7YODAyIgGEiOc",
-  authDomain: "trendtracker-48f9a.firebaseapp.com",
-  databaseURL: "https://trendtracker-48f9a-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "trendtracker-48f9a",
-  storageBucket: "trendtracker-48f9a.appspot.com",
-  messagingSenderId: "367843776066",
-  appId: "1:367843776066:web:cb91d77811e3f3b7b63fdb",
-  measurementId: "G-NQ5XME2J2W"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+const requiredConfig = [
+  ['apiKey', 'VITE_FIREBASE_API_KEY'],
+  ['authDomain', 'VITE_FIREBASE_AUTH_DOMAIN'],
+  ['databaseURL', 'VITE_FIREBASE_DATABASE_URL'],
+  ['projectId', 'VITE_FIREBASE_PROJECT_ID'],
+  ['appId', 'VITE_FIREBASE_APP_ID'],
+];
+const missingConfig = requiredConfig
+  .filter(([key]) => !firebaseConfig[key])
+  .map(([, envName]) => envName);
 
-export { db };
+if (missingConfig.length > 0) {
+  console.error(`Firebase is not configured. Set: ${missingConfig.join(', ')}.`);
+}
+
+export const firebaseConfigured = missingConfig.length === 0;
+export const firebaseApp = firebaseConfigured
+  ? (getApps().length > 0 ? getApp() : initializeApp(firebaseConfig))
+  : null;
+export const auth = firebaseApp ? getAuth(firebaseApp) : null;
+export const db = firebaseApp ? getDatabase(firebaseApp) : null;

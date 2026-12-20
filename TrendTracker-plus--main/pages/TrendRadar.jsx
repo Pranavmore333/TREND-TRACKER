@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Youtube, Instagram, Twitter, Facebook, Linkedin, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { FaYoutube, FaInstagram, FaTwitter, FaFacebook, FaLinkedin } from 'react-icons/fa';
 import RadarScanner from '../components/RadarScanner';
 
 const TrendRadar = () => {
   const [activeTab, setActiveTab] = useState('youtube');
   const [displayedTrends, setDisplayedTrends] = useState([]);
 
-  const allTrends = {
+  const allTrends = useMemo(() => ({
     youtube: [
         { id: 'ai-revolution', title: 'AI Revolution: The Next Frontier', metric: '3.1M views' },
         { id: 'space-exploration', title: 'The Future of Space Exploration', metric: '2.5M views' },
@@ -43,7 +44,7 @@ const TrendRadar = () => {
         { id: 'artificial-intelligence', title: '#ArtificialIntelligence', metric: '8M followers' },
         { id: 'personal-branding', title: '#PersonalBranding', metric: '7M followers' },
     ]
-  };
+  }), []);
 
   const themes = {
     youtube: {
@@ -136,14 +137,14 @@ const TrendRadar = () => {
     updateTrends();
     const intervalId = setInterval(updateTrends, 6000);
     return () => clearInterval(intervalId);
-  }, [activeTab]);
+  }, [activeTab, allTrends]);
 
   const platformIcons = {
-    youtube: <Youtube className={`w-5 h-5 ${themes.youtube.icon}`} />,
-    instagram: <Instagram className={`w-5 h-5 ${themes.instagram.icon}`} />,
-    twitter: <Twitter className={`w-5 h-5 ${themes.twitter.icon}`} />,
-    facebook: <Facebook className={`w-5 h-5 ${themes.facebook.icon}`} />,
-    linkedin: <Linkedin className={`w-5 h-5 ${themes.linkedin.icon}`} />,
+    youtube: <FaYoutube className={`w-5 h-5 ${themes.youtube.icon}`} />,
+    instagram: <FaInstagram className={`w-5 h-5 ${themes.instagram.icon}`} />,
+    twitter: <FaTwitter className={`w-5 h-5 ${themes.twitter.icon}`} />,
+    facebook: <FaFacebook className={`w-5 h-5 ${themes.facebook.icon}`} />,
+    linkedin: <FaLinkedin className={`w-5 h-5 ${themes.linkedin.icon}`} />,
   };
 
   return (
@@ -211,7 +212,7 @@ const TrendRadar = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.4, type: 'spring' }}
             >
-                <RadarScanner activePlatform={activeTab} trends={displayedTrends} theme={activeTheme} />
+                <RadarScanner trends={displayedTrends} theme={activeTheme} />
             </motion.div>
         </div>
       </div>

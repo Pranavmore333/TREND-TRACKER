@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useParams } from 'react-router-dom';
 import { db } from '../src/firebaseConfig';
 import { ref, onValue } from 'firebase/database';
-import { TrendingUp, Bookmark, Share2, Download, MessageCircle, ExternalLink, Calendar, Globe, Tag } from 'lucide-react';
+import { Bookmark, Share2, Download, MessageCircle, ExternalLink, Calendar, Globe, Tag } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import Button from '../components/Button';
 import CorrelatedChart from '../components/CorrelatedChart'; // Import the new chart component
@@ -17,6 +17,11 @@ const TrendDetails = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (!db) {
+      setIsLoading(false);
+      return undefined;
+    }
+
     const trendRef = ref(db, `trends/${id}`);
     const unsubscribe = onValue(trendRef, (snapshot) => {
       const data = snapshot.val();

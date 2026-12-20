@@ -7,7 +7,6 @@ import {
   Minus, 
   Bookmark, 
   Share2, 
-  ExternalLink,
   Clock,
   Target,
   ChevronRight

@@ -72,7 +72,7 @@ const InfluencerIdentification = () => {
       });
     }
     return sortableItems;
-  }, [influencers, sortConfig]);
+  }, [sortConfig]);
 
   const requestSort = (key) => {
     let direction = 'ascending';

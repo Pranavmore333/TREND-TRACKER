@@ -1,9 +1,35 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  EmailAuthProvider,
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  reauthenticateWithCredential,
+  signInWithEmailAndPassword,
+  signOut,
+  updateEmail,
+  updatePassword as updateFirebasePassword,
+  updateProfile as updateFirebaseProfile,
+} from 'firebase/auth';
+import { auth, firebaseConfigured } from '../src/firebaseConfig';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
+
+const mapUser = firebaseUser => ({
+  uid: firebaseUser.uid,
+  name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+  email: firebaseUser.email,
+  avatar: firebaseUser.photoURL || '/avatar.png',
+  role: 'User',
+});
+
+const configurationError = 'Firebase is not configured. Set the VITE_FIREBASE_* values from .env.example.';
 
 export const useAuth = () => {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider.');
+  }
+  return context;
 };
 
 export const AuthProvider = ({ children }) => {
@@ -11,94 +37,89 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    try {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        const parsedUser = JSON.parse(storedUser);
-        if (parsedUser && typeof parsedUser === 'object' && parsedUser.name) {
-          setUser(parsedUser);
-        } else {
-          localStorage.removeItem('user');
-          setUser(null);
-        }
-      }
-    } catch (error) {
-      console.error('AuthContext: Corrupted user data in localStorage, clearing.', error);
-      localStorage.removeItem('user');
-      setUser(null);
-    } finally {
+    if (!firebaseConfigured || !auth) {
       setLoading(false);
+      return undefined;
     }
+
+    return onAuthStateChanged(
+      auth,
+      firebaseUser => {
+        setUser(firebaseUser ? mapUser(firebaseUser) : null);
+        setLoading(false);
+      },
+      error => {
+        console.error('Firebase authentication state could not be loaded:', error);
+        setUser(null);
+        setLoading(false);
+      },
+    );
   }, []);
 
-  useEffect(() => {
+  const login = async (email, password) => {
+    if (!auth) return { success: false, error: configurationError };
     try {
-      if (user) {
-        localStorage.setItem('user', JSON.stringify(user));
-      } else {
-        localStorage.removeItem('user');
-      }
+      await signInWithEmailAndPassword(auth, email, password);
+      return { success: true };
     } catch (error) {
-      console.error('Failed to save user to localStorage', error);
+      return { success: false, error: error.message };
     }
-  }, [user]);
-
-  const login = (email, password) => {
-    console.log('Logging in with:', { email, password });
-    setLoading(true);
-    return new Promise(resolve => {
-      setTimeout(() => {
-        const loggedInUser = {
-          uid: `user_${new Date().getTime()}`,
-          name: 'John Doe',
-          email: email,
-          avatar: '/avatar.png',
-          role: 'Admin',
-        };
-        setUser(loggedInUser);
-        setLoading(false);
-        resolve({ success: true });
-      }, 1000);
-    });
   };
 
-  const signup = (name, email, password) => {
-    console.log('Signing up with:', { name, email, password });
-    setLoading(true);
-    return new Promise(resolve => {
-      setTimeout(() => {
-        const signedUpUser = {
-          uid: `user_${new Date().getTime()}`,
-          name: name,
-          email: email,
-          avatar: '/avatar.png',
-          role: 'User',
-        };
-        setUser(signedUpUser);
-        setLoading(false);
-        resolve({ success: true });
-      }, 1000);
-    });
+  const signup = async (email, password, name) => {
+    if (!auth) return { success: false, error: configurationError };
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateFirebaseProfile(credential.user, { displayName: name });
+      setUser(mapUser(credential.user));
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
   };
 
-  const logout = () => {
-    console.log('Logging out');
-    setUser(null);
+  const logout = async () => {
+    if (!auth) return { success: false, error: configurationError };
+    try {
+      await signOut(auth);
+      return { success: true };
+    } catch (error) {
+      console.error('Firebase sign-out failed:', error);
+      return { success: false, error: error.message };
+    }
   };
 
-  const updateProfile = (profileData) => {
-    setUser(prevUser => ({ ...prevUser, ...profileData }));
+  const updateProfile = async ({ name, email }) => {
+    const currentUser = auth?.currentUser;
+    if (!currentUser) return { success: false, error: 'You must be signed in to update your profile.' };
+    try {
+      if (name !== currentUser.displayName) {
+        await updateFirebaseProfile(currentUser, { displayName: name });
+      }
+      if (email && email !== currentUser.email) {
+        await updateEmail(currentUser, email);
+      }
+      setUser(mapUser(currentUser));
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
   };
 
-  const value = {
-    user,
-    loading,
-    login,
-    logout,
-    signup,
-    updateProfile,
+  const changePassword = async (currentPassword, newPassword) => {
+    const currentUser = auth?.currentUser;
+    if (!currentUser?.email) return { success: false, error: 'You must be signed in to change your password.' };
+    try {
+      const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+      await reauthenticateWithCredential(currentUser, credential);
+      await updateFirebasePassword(currentUser, newPassword);
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
   };
+
+  const value = { user, loading, login, logout, signup, updateProfile, changePassword };
 
   return (
     <AuthContext.Provider value={value}>

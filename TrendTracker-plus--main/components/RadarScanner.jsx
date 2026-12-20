@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { RadioTower } from 'lucide-react';
 import './RadarScanner.css';
 
-const RadarScanner = ({ activePlatform, trends, theme }) => {
+const RadarScanner = ({ trends, theme }) => {
   const [identifiedIndex, setIdentifiedIndex] = useState(0);
   const [sweepAngle, setSweepAngle] = useState(0);
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Filter, Download, Search, Bell, ArrowLeft, Bookmark, Globe } from 'lucide-react';
+import { Search, Bell, ArrowLeft, Bookmark, Globe } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { db } from '../src/firebaseConfig';
 import { ref, onValue } from 'firebase/database';
@@ -9,6 +9,24 @@ import CommandPalette from '../components/CommandPalette';
 import NotificationPanel from '../components/NotificationPanel';
 import RegionDetailModal from '../components/RegionDetailModal';
 import TrendAtlas from '../components/TrendAtlas';
+
+const regions = [
+  { id: 'us', name: 'United States', interest: 100, growth: '+23%' },
+  { id: 'uk', name: 'United Kingdom', interest: 87, growth: '+18%' },
+  { id: 'de', name: 'Germany', interest: 82, growth: '+15%' },
+  { id: 'jp', name: 'Japan', interest: 78, growth: '+12%' },
+  { id: 'ca', name: 'Canada', interest: 75, growth: '+20%' },
+  { id: 'au', name: 'Australia', interest: 72, growth: '+16%' },
+  { id: 'fr', name: 'France', interest: 69, growth: '+14%' },
+  { id: 'br', name: 'Brazil', interest: 65, growth: '+28%' },
+  { id: 'in', name: 'India', interest: 62, growth: '+30%' },
+  { id: 'cn', name: 'China', interest: 58, growth: '+8%' },
+  { id: 'ru', name: 'Russia', interest: 55, growth: '-5%' },
+  { id: 'za', name: 'South Africa', interest: 45, growth: '+19%' },
+  { id: 'mx', name: 'Mexico', interest: 50, growth: '+22%' },
+  { id: 'it', name: 'Italy', interest: 60, growth: '+11%' },
+  { id: 'es', name: 'Spain', interest: 63, growth: '+13%' },
+];
 
 const RegionalMap = () => {
   const [selectedRegion, setSelectedRegion] = useState(null);
@@ -20,24 +38,6 @@ const RegionalMap = () => {
   const [trends, setTrends] = useState([]);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-
-  const regions = [
-    { id: 'us', name: 'United States', interest: 100, growth: '+23%' },
-    { id: 'uk', name: 'United Kingdom', interest: 87, growth: '+18%' },
-    { id: 'de', name: 'Germany', interest: 82, growth: '+15%' },
-    { id: 'jp', name: 'Japan', interest: 78, growth: '+12%' },
-    { id: 'ca', name: 'Canada', interest: 75, growth: '+20%' },
-    { id: 'au', name: 'Australia', interest: 72, growth: '+16%' },
-    { id: 'fr', name: 'France', interest: 69, growth: '+14%' },
-    { id: 'br', name: 'Brazil', interest: 65, growth: '+28%' },
-    { id: 'in', name: 'India', interest: 62, growth: '+30%' },
-    { id: 'cn', name: 'China', interest: 58, growth: '+8%' },
-    { id: 'ru', name: 'Russia', interest: 55, growth: '-5%' },
-    { id: 'za', name: 'South Africa', interest: 45, growth: '+19%' },
-    { id: 'mx', name: 'Mexico', interest: 50, growth: '+22%' },
-    { id: 'it', name: 'Italy', interest: 60, growth: '+11%' },
-    { id: 'es', name: 'Spain', interest: 63, growth: '+13%' },
-  ];
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -51,6 +51,8 @@ const RegionalMap = () => {
   }, []);
 
   useEffect(() => {
+    if (!db) return undefined;
+
     const trendsRef = ref(db, 'trends');
     const unsubscribe = onValue(trendsRef, (snapshot) => {
       const data = snapshot.val();

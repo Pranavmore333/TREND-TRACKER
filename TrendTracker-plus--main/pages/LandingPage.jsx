@@ -225,17 +225,6 @@ const LandingPage = () => {
             Our platform transforms scattered signals into clear, actionable insights, helping you to not just see the future, but shape it.
           </p>
         </motion.div>
-        <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-purple-500/20 p-12"
-        >
-            <p className="text-2xl text-center text-white leading-relaxed">
-                "TrendTracker+ has revolutionized our market analysis process. The AI-powered insights allow us to anticipate market shifts with incredible accuracy. It's an indispensable tool for our strategy team."
-            </p>
-            <p className="text-right mt-6 text-purple-300 font-semibold">— Virendra Mahajan</p>
-        </motion.div>
       </section>
 
       <section className="relative z-10 py-20 px-6 bg-gradient-to-r from-indigo-900/30 to-purple-900/30 backdrop-blur-sm">

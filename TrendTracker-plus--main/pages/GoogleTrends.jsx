@@ -2,22 +2,12 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion } from 'framer-motion';
-import { BarChart, TrendingUp, Search } from 'lucide-react';
-
-// A mapping of categories to icons and colors to add some visual flair
-const categoryStyles = {
-  all: { icon: <TrendingUp />, color: '#6366F1' }, // Indigo
-  business: { icon: <BarChart />, color: '#10B981' }, // Emerald
-  tech: { icon: <Search />, color: '#3B82F6' }, // Blue
-  // Add more categories as needed
-};
+import { TrendingUp } from 'lucide-react';
 
 const GoogleTrends = () => {
   const [trends, setTrends] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [category, setCategory] = useState('all');
-
   useEffect(() => {
     const fetchTrends = async () => {
       try {
@@ -32,7 +22,7 @@ const GoogleTrends = () => {
       }
     };
     fetchTrends();
-  }, [category]);
+  }, []);
 
   // Animation variants for the container and cards
   const containerVariants = {

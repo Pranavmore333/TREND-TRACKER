@@ -75,6 +75,8 @@ const ReportsModule = () => {
   const [trends, setTrends] = useState([]);
 
   useEffect(() => {
+    if (!db) return undefined;
+
     const trendsRef = ref(db, 'trends');
     onValue(trendsRef, (snapshot) => {
       const data = snapshot.val();

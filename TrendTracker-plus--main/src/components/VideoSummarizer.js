@@ -13,7 +13,8 @@ function VideoSummarizer() {
         setSummary('');
 
         try {
-            const response = await fetch('http://localhost:3001/api/summarize-video', {
+            const apiBase = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '';
+            const response = await fetch(`${apiBase}/api/summarize-video`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
